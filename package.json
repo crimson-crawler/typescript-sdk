@@ -1,6 +1,6 @@
 {
   "name": "@crimson-crawler/crimson-crawler-client",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "description": "Typed TypeScript client for the Crimson Crawler API",
   "license": "Apache-2.0",
   "author": "Def-Logix, Inc.",
@@ -129,6 +129,7 @@
     "esbuild": "0.28.1",
     "js-yaml": "4.3.2",
     "nanoid@^3": "3.3.18",
-    "minimatch": "11.0.1"
+    "minimatch": "11.0.1",
+    "cross-spawn": "7.1.2"
   }
 }

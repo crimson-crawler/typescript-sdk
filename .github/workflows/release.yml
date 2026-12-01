@@ -72,9 +72,12 @@ jobs:
           mv "$first_pack_dir"/*.tgz dist/
           package_path=("$PWD"/dist/*.tgz)
           tarball="${package_path[0]}"
-          npx --yes publint@0.3.22 "$tarball"
-          # Node 10 predates exports maps; this package requires Node 22 or newer.
-          npx --yes @arethetypeswrong/cli@0.18.5 --pack "$tarball" --profile node16
+          (
+            export npm_config_ignore_scripts=true
+            npx --yes publint@0.3.22 "$tarball"
+            # Node 10 predates exports maps; this package requires Node 22 or newer.
+            npx --yes @arethetypeswrong/cli@0.18.5 --pack "$tarball" --profile node16
+          )
           npm install --prefix "$smoke_dir" --ignore-scripts --no-audit --no-fund "${package_path[0]}"
           (
             cd "$smoke_dir"

@@ -63,9 +63,12 @@ export function withApiKeyHeader(
           : String(input);
   let sameOrigin: boolean;
   try {
-    sameOrigin = new URL(raw).origin === origin;
+    sameOrigin =
+      !raw.startsWith("//") &&
+      !raw.startsWith("/\\") &&
+      new URL(raw).origin === origin;
   } catch {
-    sameOrigin = true;
+    sameOrigin = false;
   }
 
   if (sameOrigin) {

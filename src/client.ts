@@ -321,9 +321,12 @@ export class CrawlerClient {
         );
       }
 
-      insecureDispatcher ??= import("undici").then(
-        ({ Agent }) => new Agent({ connect: { rejectUnauthorized: false } }),
-      );
+      insecureDispatcher ??= import("undici").then(({ Agent }) => {
+        console.warn(
+          "Crimson Crawler: TLS certificate verification is disabled (verifySsl=false). Do not use in production.",
+        );
+        return new Agent({ connect: { rejectUnauthorized: false } });
+      });
       const dispatcher = await insecureDispatcher;
       const scopedInit = { ...init, dispatcher };
       return globalThis.fetch(input, scopedInit);
